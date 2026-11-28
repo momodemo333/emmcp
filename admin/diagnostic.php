@@ -64,9 +64,11 @@ if ($action == 'clearruntime') {
 
 $probe = null;
 $uaProbe = null;
+$restProbe = null;
 if ($action == 'probe') {
 	$probe = emmcpProbeAuthorizationHeader();
 	$uaProbe = emmcpProbeDiscoveryUserAgent(emmcpPublicUrl('/emmcp/oauth.php'), emmcpPublicUrl('/emmcp/mcp.php'));
+	$restProbe = emmcpProbeRestApi($db, $user);
 }
 
 /*
@@ -204,6 +206,21 @@ if ($probe !== null) {
 		'value' => $probe['status'] === 'seen' ? $langs->trans('EmmcpProbeAuthOk')
 			: ($probe['status'] === 'lost' ? $langs->trans('EmmcpDiagProbeLost') : $langs->trans('EmmcpProbeAuthUnreachable', $probe['detail'])),
 		'help' => '',
+	);
+}
+
+// What every MCP tool does: one call to Dolibarr's REST API, as this user, in
+// this entity. Slow or silent here means slow or silent for the AI.
+if ($restProbe !== null) {
+	$restStatus = array('ok' => 'ok', 'slow' => 'warning', 'timeout' => 'error', 'error' => 'error', 'nokey' => 'info');
+	$checks[] = array(
+		'label' => $langs->trans('EmmcpDiagRestProbe'),
+		'status' => $restStatus[$restProbe['status']],
+		'value' => $restProbe['status'] === 'nokey'
+			? $langs->transnoentities('EmmcpDiagRestProbeNoKey', dol_escape_htmltag($user->login))
+			: $langs->transnoentities('EmmcpDiagRestProbe_'.$restProbe['status'], dol_escape_htmltag($user->login), (int) $conf->entity, number_format($restProbe['ms'] / 1000, 2, ',', ' ')).'<br><span class="opacitymedium">'.dol_escape_htmltag($restProbe['url'].' — '.$restProbe['detail']).'</span>',
+		'help' => in_array($restProbe['status'], array('slow', 'timeout'), true) ? $langs->transnoentities('EmmcpDiagRestProbeSlowHelp') : '',
+		'html' => true,
 	);
 }
 

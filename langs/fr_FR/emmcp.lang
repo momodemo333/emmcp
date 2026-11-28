@@ -266,3 +266,14 @@ EmmcpDiagMulticompanyUrl=URL du connecteur pour cette entité : %s
 EmmcpDiagMulticompanyHelp=Avec OAuth, l'entité est choisie sur l'écran d'autorisation et liée à l'accès accordé ; avec une clé API, ajoutez « ?entity=N » à l'URL (sinon : entité principale de l'utilisateur). Les accès accordés et le journal de chaque entité se consultent depuis cette entité. L'accès SQL reste désactivé sous Multicompany.
 EmmcpDiagMulticompanyDisabledHere=emMCP n'est pas activé dans cette entité : un connecteur vers elle sera refusé. Activez le module ici (Configuration → Modules) si cette entité doit être accessible à l'IA.
 EmmcpDiagEvent_mcp_entity=Entité refusée
+
+#
+# Diagnostic : test de l'API REST (1.12.1)
+#
+EmmcpDiagRestProbe=API REST (appel d'un outil)
+EmmcpDiagRestProbe_ok=« %s » dans l'entité %s : réponse en %s s.
+EmmcpDiagRestProbe_slow=« %s » dans l'entité %s : réponse LENTE, en %s s. Chaque outil de l'IA fait un appel de ce genre.
+EmmcpDiagRestProbe_timeout=« %s » dans l'entité %s : AUCUNE réponse en %s s. Les outils de l'IA qui lisent ou écrivent des données échoueront de la même façon.
+EmmcpDiagRestProbe_error=« %s » dans l'entité %s : refus ou erreur après %s s.
+EmmcpDiagRestProbeNoKey=Le compte « %s » n'a pas de clé API REST : le test n'a pas pu être fait. Connectez une fois un client IA avec ce compte (OAuth crée la clé), ou créez-lui une clé dans sa fiche utilisateur.
+EmmcpDiagRestProbeSlowHelp=L'IA attend la réponse de l'API REST de Dolibarr elle-même : emMCP n'y ajoute rien. Une requête API trop lente continue de tourner sur le serveur après que l'IA a abandonné et occupe un processus PHP ; plusieurs à la suite peuvent saturer PHP-FPM et faire attendre toutes les requêtes. Comparez avec un autre utilisateur, ou dans une autre entité, et regardez le journal PHP-FPM (« max_children reached », slow log).

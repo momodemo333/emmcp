@@ -228,3 +228,91 @@ function emmcpProbeDiscoveryUserAgent($issuer, $mcpUrl)
 
 	return array('url' => $url) + $verdict;
 }
+
+/**
+ * Verdict of the REST API self-test of the Diagnostic tab.
+ *
+ * The MCP tools reach Dolibarr through its REST API, with a 30 s limit per
+ * call. Measuring that same call for the person looking (their key, the
+ * entity they are in) separates "the AI client" from "Dolibarr's API is slow
+ * for this user in this entity".
+ *
+ * @param int    $httpCode  HTTP status, 0 when none
+ * @param int    $ms        Duration in milliseconds
+ * @param string $curlError Transport error, '' when none
+ * @return string 'ok', 'slow', 'timeout', 'error'
+ */
+function emmcpClassifyRestProbe($httpCode, $ms, $curlError)
+{
+	if ($curlError !== '' && (stripos($curlError, 'timed out') !== false || stripos($curlError, 'timeout') !== false)) {
+		return 'timeout';
+	}
+	if ($curlError !== '' || (int) $httpCode < 200 || (int) $httpCode >= 300) {
+		return 'error';
+	}
+
+	return (int) $ms >= 5000 ? 'slow' : 'ok';
+}
+
+/**
+ * Call GET users/info of the REST API as the current user, in the current
+ * entity (DOLAPIENTITY under Multicompany, as the MCP tools do), and time it.
+ *
+ * @param DoliDB $db   Database handler
+ * @param User   $user Current user
+ * @return array{status:string, ms:int, http_code:int, detail:string, url:string}
+ */
+function emmcpProbeRestApi($db, $user)
+{
+	global $conf;
+
+	require_once DOL_DOCUMENT_ROOT.'/core/lib/geturl.lib.php';
+	dol_include_once('/emmcp/lib/emmcp_bootstrap.php');
+	dol_include_once('/emmcp/lib/emmcp_entity.lib.php');
+	emmcp_mcp_oauth_autoload();
+
+	$server = new \DolibarrMcpOAuth\OAuthServer($db, new \DolibarrMcpOAuth\ExposureConfig('emmcp', 'emcp_', 'EMMCP'));
+	$apiKey = $server->getUserApiKey((int) $user->id);
+	$url = \DolibarrMcpOAuth\Support\UrlHelper::upgradeScheme(DOL_MAIN_URL_ROOT, $_SERVER).'/api/index.php/users/info';
+	if ($apiKey === null || $apiKey === '') {
+		return array('status' => 'nokey', 'ms' => 0, 'http_code' => 0, 'detail' => '', 'url' => $url);
+	}
+
+	$headers = array('DOLAPIKEY: '.$apiKey, 'Accept: application/json');
+	if (emmcpMulticompanyActive($db)) {
+		$headers[] = 'DOLAPIENTITY: '.((int) $conf->entity);
+	}
+
+	// A little longer than the 30 s the MCP tools allow, to see whether the
+	// API answers late or not at all.
+	$saved = array();
+	foreach (array('MAIN_USE_CONNECT_TIMEOUT' => 10, 'MAIN_USE_RESPONSE_TIMEOUT' => 35) as $k => $v) {
+		$saved[$k] = isset($conf->global->$k) ? $conf->global->$k : null;
+		$conf->global->$k = $v;
+	}
+	$start = microtime(true);
+	try {
+		$r = getURLContent($url, 'GET', '', 1, $headers, array('http', 'https'), 2, -1);
+	} finally {
+		foreach ($saved as $k => $v) {
+			if ($v === null) {
+				unset($conf->global->$k);
+			} else {
+				$conf->global->$k = $v;
+			}
+		}
+	}
+	$ms = (int) round((microtime(true) - $start) * 1000);
+	$code = isset($r['http_code']) ? (int) $r['http_code'] : 0;
+	$error = !empty($r['curl_error_no']) ? (string) $r['curl_error_msg'] : '';
+	$detail = $error !== '' ? $error : 'HTTP '.$code;
+	if ($error === '' && ($code < 200 || $code >= 300) && !empty($r['content'])) {
+		$json = json_decode((string) $r['content'], true);
+		if (is_array($json) && isset($json['error']['message'])) {
+			$detail .= ' — '.dol_trunc((string) $json['error']['message'], 200);
+		}
+	}
+
+	return array('status' => emmcpClassifyRestProbe($code, $ms, $error), 'ms' => $ms, 'http_code' => $code, 'detail' => $detail, 'url' => $url);
+}
+

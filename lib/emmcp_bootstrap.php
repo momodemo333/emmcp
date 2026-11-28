@@ -173,8 +173,16 @@ function emmcp_mcp_environment($sqlEnabled = false)
  */
 function emmcp_mcp_enabled_modules($db)
 {
-	$sql = "SELECT name FROM ".MAIN_DB_PREFIX."const";
+	global $conf;
+
+	// The modules of the entity the request works in (Multicompany: the one
+	// emmcpSwitchEntity() selected), plus the install-wide ones (entity 0).
+	// Read without this filter, every module enabled in N entities was listed
+	// N times (emMCP 1.11.0 - 1.12.0, seen with 9 entities).
+	$entity = isset($conf->entity) ? (int) $conf->entity : 1;
+	$sql = "SELECT DISTINCT name FROM ".MAIN_DB_PREFIX."const";
 	$sql .= " WHERE name LIKE 'MAIN_MODULE_%' AND value = '1'";
+	$sql .= " AND entity IN (0, ".$entity.")";
 	$sql .= " ORDER BY name ASC";
 
 	$resql = $db->query($sql);

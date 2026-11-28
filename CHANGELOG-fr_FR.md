@@ -2,6 +2,29 @@
 
 Versions antérieures à 1.11.0 : voir `CHANGELOG.md` (en anglais).
 
+## [1.12.1] - 2026-11-28
+
+### Corrigé
+- **Multicompany : la liste des modules actifs répétait chaque module autant de
+  fois qu'il y a d'entités.** `dolibarr_environment` lisait toutes les
+  constantes `MAIN_MODULE_*` de l'installation, quelle que soit leur entité :
+  avec 9 entités, chaque module apparaissait 9 fois (signalé sur un Dolibarr
+  19.0.4). La liste ne contient plus que les modules de l'entité de la
+  connexion et ceux de toute l'installation, chacun une fois.
+
+### Ajouté
+- **Diagnostic : test de l'API REST.** « Lancer les vérifications » fait aussi
+  l'appel que fait chaque outil MCP : une requête à l'API REST de Dolibarr, avec
+  l'utilisateur qui regarde et dans l'entité où il se trouve (en-tête
+  Multicompany compris), et affiche sa durée : OK, lente (5 s ou plus), sans
+  réponse en 35 s, ou le refus. Les outils accordent 30 s par appel : une API
+  lente ou muette ici est ce qui rend lentes ou muettes les lectures de l'IA,
+  et désigne l'API de Dolibarr (ou une saturation de PHP-FPM) plutôt
+  qu'emMCP ou le client IA.
+
+### Notes
+- Aucune modification de la base (version de schéma 1.12.1, rien à migrer).
+
 ## [1.12.0] - 2026-11-20
 
 ### Ajouté

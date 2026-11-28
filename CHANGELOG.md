@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.12.1] - 2026-11-28
+
+### Fixed
+- **Multicompany: the list of enabled modules repeated every module once per
+  entity.** `dolibarr_environment` read every `MAIN_MODULE_*` constant of the
+  install, whatever its entity: with 9 entities each module appeared 9 times
+  (reported on a Dolibarr 19.0.4 install). It now lists the modules of the
+  entity the connection works in, plus the install-wide ones, each once.
+
+### Added
+- **Diagnostic: REST API self-test.** "Run the checks" now also makes the call
+  every MCP tool makes, one request to Dolibarr's REST API, as the user
+  looking and in the entity they are in (Multicompany header included), and
+  shows how long it took: OK, slow (5 s or more), no answer within 35 s, or
+  the refusal. The tools allow 30 s per call: a slow or silent API here is
+  what makes the AI's reads slow or silent, and points at Dolibarr's API (or
+  PHP-FPM saturation) rather than at emMCP or the AI client.
+
+### Notes
+- No database change (schema version 1.12.1, nothing to migrate).
+
 ## [1.12.0] - 2026-11-20
 
 ### Added

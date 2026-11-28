@@ -266,3 +266,14 @@ EmmcpDiagMulticompanyUrl=Connector URL for this entity: %s
 EmmcpDiagMulticompanyHelp=With OAuth, the entity is chosen on the authorization screen and bound to the granted access; with an API key, add "?entity=N" to the URL (otherwise: the user's main entity). The granted accesses and the log of each entity are read from that entity. SQL access stays disabled under Multicompany.
 EmmcpDiagMulticompanyDisabledHere=emMCP is not enabled in this entity: a connector to it will be refused. Enable the module here (Setup → Modules) if this entity must be reachable by the AI.
 EmmcpDiagEvent_mcp_entity=Entity refused
+
+#
+# Diagnostic: REST API self-test (1.12.1)
+#
+EmmcpDiagRestProbe=REST API (one tool call)
+EmmcpDiagRestProbe_ok="%s" in entity %s: answered in %s s.
+EmmcpDiagRestProbe_slow="%s" in entity %s: SLOW answer, in %s s. Every AI tool makes a call like this one.
+EmmcpDiagRestProbe_timeout="%s" in entity %s: NO answer within %s s. The AI tools that read or write data will fail the same way.
+EmmcpDiagRestProbe_error="%s" in entity %s: refused or failed after %s s.
+EmmcpDiagRestProbeNoKey=The account "%s" has no REST API key: the test could not run. Connect an AI client once with this account (OAuth creates the key), or create a key on its user card.
+EmmcpDiagRestProbeSlowHelp=The AI waits for Dolibarr's own REST API here: emMCP adds nothing to it. An API request that is too slow keeps running on the server after the AI gave up and holds a PHP process; a few in a row can saturate PHP-FPM and make every request wait. Compare with another user, or another entity, and check the PHP-FPM log ("max_children reached", slow log).

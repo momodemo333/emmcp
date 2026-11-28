@@ -196,6 +196,9 @@ try:
     env = json.loads(text)
 except ValueError:
     pass
+mods = env.get("enabled_modules", env.get("modules", [])) if isinstance(env, dict) else []
+check("dolibarr_environment lists each enabled module once", isinstance(mods, list) and len(mods) > 0 and len(mods) == len(set(mods)),
+      "%d listed, %d distinct" % (len(mods), len(set(mods))) if isinstance(mods, list) else mods)
 check("dolibarr_environment reports entity %d" % ENTITY, str(env.get("entity", "")) == str(ENTITY) or '"entity": %d' % ENTITY in text, text[:300])
 r, res, text = m.call("dolibarr_list", {"resource": "thirdparties", "fields": "id,name,entity", "limit": 100})
 rows = []
