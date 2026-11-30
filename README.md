@@ -1,6 +1,6 @@
 # emMCP — Serveur MCP distant pour Dolibarr
 
-Version 1.12.1. Expose une instance Dolibarr comme **serveur MCP** (Model
+Version 1.12.2. Expose une instance Dolibarr comme **serveur MCP** (Model
 Context Protocol, transport Streamable HTTP) consommable par claude.ai,
 Claude Desktop, ChatGPT (connecteurs OAuth), Claude Code, l'API Anthropic
 (`mcp_servers`) et tout client MCP compatible HTTP.
@@ -300,6 +300,10 @@ toutes les dépendances tierces du moteur sous `EmmcpVendor\` (php-scoper, voir
 espaces de noms (et pour un moteur non préfixé), `lib/emmcp_runtime.php`
 vérifie avant usage que chaque type clé vient bien du moteur et répond sinon
 par une erreur JSON qui nomme le fichier fautif.
+
+## Confidentialité
+
+La vérification des mises à jour (Configuration > Modules > « Vérifier les mises à jour ») transmet des statistiques anonymes à e-dem.com : version du module, de Dolibarr et de PHP, et un identifiant d'installation haché non réversible. Ni URL, ni nom de société, ni e-mail, ni chemin, ni type de base ne sont envoyés, et emMCP ne fait aucun autre appel à e-dem.com pour cela (ni à l'installation, ni par tâche planifiée). L'identifiant est une empreinte SHA-256 du secret de l'instance `instance_unique_id`, qui ne quitte jamais votre serveur ; une seconde empreinte y ajoute le nom d'hôte, pour distinguer une copie (test, préproduction) de son original sans que ce nom soit jamais lisible.
 
 ## Limites connues
 

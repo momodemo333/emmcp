@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.12.2] - 2026-11-30
+
+### Changed
+- **The update check now sends anonymous statistics** (module, Dolibarr and
+  PHP versions, a non-reversible hashed installation identifier). Setup >
+  Modules > "Check for updates" calls the same version file as before, with
+  these parameters added: no URL, company name, e-mail, path or database type
+  is sent, the module makes no other network call and adds no cron. Two
+  32-character hashes stand for the installation: one of the instance secret
+  (`instance_unique_id`, which never leaves the server; the paths on an
+  installation that has none), one of that secret plus the host name, to tell a
+  copy from its original.
+
 ## [1.12.1] - 2026-11-28
 
 ### Fixed

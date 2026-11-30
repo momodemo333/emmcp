@@ -52,9 +52,9 @@ class modEmmcp extends DolibarrModules
 		$this->editor_url = 'https://www.e-dem.com';
 		// Keep in sync with EmmcpMigrations::MODULE_VERSION, or migrations
 		// silently stop running on existing installs.
-		$this->version = '1.12.1';
+		$this->version = '1.12.2';
 		// Native Dolibarr "update available" check (compares this URL's answer to $this->version)
-		$this->url_last_version = 'https://www.e-dem.com/dolibarr/emmcp/last_version.php';
+		$this->url_last_version = $this->edemVersionCheckUrl('https://www.e-dem.com/dolibarr/emmcp/last_version.php');
 		$this->const_name = 'MAIN_MODULE_'.strtoupper($this->name);
 		$this->picto = 'technic';
 
@@ -107,6 +107,45 @@ class modEmmcp extends DolibarrModules
 
 		// Menus: none for the POC
 		$this->menu = array();
+	}
+
+	/**
+	 * Build the version-check URL called by Dolibarr (Setup > Modules > "Check for updates").
+	 * Adds anonymous usage statistics (E-dem telemetry protocol v1): module, Dolibarr and PHP versions,
+	 * plus one-way hashes identifying the installation. No personal data, no network call, no SQL.
+	 *
+	 * @param string $baseUrl Version file URL
+	 * @return string
+	 */
+	private function edemVersionCheckUrl($baseUrl)
+	{
+		try {
+			global $conf, $dolibarr_main_prod;
+			$secret = '';
+			$src = 'u';
+			if (is_object($conf) && isset($conf->file) && !empty($conf->file->instance_unique_id)) {
+				$secret = (string) $conf->file->instance_unique_id;
+			}
+			if ($secret === '') {
+				// Old installation without instance_unique_id: fall back on its paths
+				$secret = (defined('DOL_DOCUMENT_ROOT') ? DOL_DOCUMENT_ROOT : '').'|'.(defined('DOL_DATA_ROOT') ? DOL_DATA_ROOT : '');
+				$src = 'p';
+			}
+			$host = defined('DOL_MAIN_URL_ROOT') ? strtolower((string) parse_url(DOL_MAIN_URL_ROOT, PHP_URL_HOST)) : '';
+			$params = array(
+				't' => 1,
+				'v' => (string) $this->version,
+				'dv' => defined('DOL_VERSION') ? DOL_VERSION : '',
+				'php' => PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION,
+				'iid' => substr(hash('sha256', 'edem-telemetry-v1|'.$secret), 0, 32),
+				'hid' => substr(hash('sha256', 'edem-telemetry-v1|'.$secret.'|'.$host), 0, 32),
+				'src' => $src,
+				'env' => empty($dolibarr_main_prod) ? 'dev' : 'prod',
+			);
+			return $baseUrl.'?'.http_build_query($params, '', '&');
+		} catch (\Throwable $e) {
+			return $baseUrl;
+		}
 	}
 
 	/**

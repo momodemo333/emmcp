@@ -2,6 +2,20 @@
 
 Versions antérieures à 1.11.0 : voir `CHANGELOG.md` (en anglais).
 
+## [1.12.2] - 2026-11-30
+
+### Modifié
+- **La vérification des mises à jour transmet désormais des statistiques
+  anonymes** (version du module, de Dolibarr et de PHP, identifiant
+  d'installation haché non réversible). Configuration > Modules > « Vérifier
+  les mises à jour » appelle le même fichier de version qu'avant, avec ces
+  paramètres en plus : ni URL, ni nom de société, ni e-mail, ni chemin, ni type
+  de base. Le module ne fait aucun autre appel réseau et n'ajoute aucune tâche
+  planifiée. L'installation est représentée par deux empreintes de 32
+  caractères : l'une du secret de l'instance (`instance_unique_id`, qui ne
+  quitte jamais le serveur ; à défaut, ses chemins), l'autre de ce secret et du
+  nom d'hôte, pour distinguer une copie de son original.
+
 ## [1.12.1] - 2026-11-28
 
 ### Corrigé
