@@ -2,6 +2,30 @@
 
 Versions antérieures à 1.11.0 : voir `CHANGELOG.md` (en anglais).
 
+## [1.12.3] - 2026-12-01
+
+### Corrigé
+- **Joindre un fichier (une photo…) à un tiers échouait** avec « Modulepart
+  thirdparty not implemented yet », alors que `dolibarr_documents_upload`
+  annonce les tiers : l'envoi de fichiers de l'API Dolibarr ne prévoit pas les
+  tiers quand une référence est donnée (Dolibarr 18 à 22). Le fichier arrive
+  désormais dans l'onglet « Fichiers joints » du tiers ; l'IA donne l'id du
+  tiers ou son nom exact (un nom inconnu ou porté par plusieurs tiers est
+  refusé, jamais deviné).
+- **La validation d'une intervention échouait** avec « Invalid value specified
+  for `notrigger` » si l'IA ne passait pas `notrigger`. `dolibarr_action`
+  n'envoie plus de corps quand il n'a pas de données : interventions,
+  propositions et contrats se valident directement.
+- Moteur embarqué : dolibarr-mcp-server 2.8.1.
+
+### Inchangé
+- La génération du PDF d'une intervention n'est pas disponible : l'API REST de
+  Dolibarr la refuse (« Generation not available for this modulepart ») et
+  emMCP n'a pas d'outil pour cela. Les descriptions des outils le disent
+  désormais, ainsi que le fait que valider ne génère pas le PDF (PDF de
+  facture, commande, proposition, contrat, expédition :
+  `dolibarr_documents_builddoc`).
+
 ## [1.12.2] - 2026-11-30
 
 ### Modifié

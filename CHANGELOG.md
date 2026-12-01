@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.12.3] - 2026-12-01
+
+### Fixed
+- **Attaching a file (a photo...) to a thirdparty failed** with "Modulepart
+  thirdparty not implemented yet", although `dolibarr_documents_upload`
+  announces thirdparties: the Dolibarr upload endpoint has no thirdparty case
+  when a ref is given (Dolibarr 18 to 22). The file now lands in the
+  thirdparty's "Attached files" tab; the AI gives the thirdparty id or its exact
+  name (an unknown or ambiguous name is refused, never guessed).
+- **Validating an intervention failed** with "Invalid value specified for
+  `notrigger`" unless the AI passed `notrigger` explicitly. `dolibarr_action`
+  now sends no body when it has no data: interventions, proposals and contracts
+  validate directly.
+- Embedded runtime: dolibarr-mcp-server 2.8.1.
+
+### Not changed
+- Generating the PDF of an intervention is not available: the Dolibarr REST
+  API refuses it ("Generation not available for this modulepart") and emMCP has
+  no tool for it. The tool descriptions now say so, and that validating does
+  not generate the PDF (invoice, order, proposal, contract and shipment PDFs:
+  `dolibarr_documents_builddoc`).
+
 ## [1.12.2] - 2026-11-30
 
 ### Changed
