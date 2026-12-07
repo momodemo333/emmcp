@@ -95,6 +95,18 @@ $checks[] = array(
 	'value' => isModEnabled('api') ? $langs->trans('Enabled') : $langs->trans('Disabled'),
 	'help' => isModEnabled('api') ? '' : $langs->trans('EmmcpDiagApiModuleHelp'),
 );
+// emapiext (free module) builds the PDFs the core API cannot, e.g. interventions
+$emapiextVersion = '';
+if (isModEnabled('emapiext') && dol_include_once('/emapiext/core/modules/modEmapiext.class.php') && class_exists('modEmapiext')) {
+	$emapiextModule = new modEmapiext($db);
+	$emapiextVersion = (string) $emapiextModule->version;
+}
+$checks[] = array(
+	'label' => $langs->trans('EmmcpDiagEmapiext'),
+	'status' => $emapiextVersion !== '' ? 'ok' : 'info',
+	'value' => $emapiextVersion !== '' ? $langs->trans('EmmcpDiagEmapiextInstalled', $emapiextVersion) : $langs->trans('EmmcpDiagEmapiextAbsent'),
+	'help' => $emapiextVersion !== '' ? '' : $langs->trans('EmmcpDiagEmapiextHelp'),
+);
 
 // Runtime and its dependencies
 $autoload = emmcpFindMcpAutoloader();

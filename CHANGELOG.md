@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.12.4] - 2026-12-07
+
+### Added
+- **The AI can generate the PDF of an intervention** when the free emapiext
+  module is installed (https://github.com/momodemo333/emapiext/releases/latest):
+  validate the intervention, then `dolibarr_documents_builddoc` with
+  `modulepart: "intervention"`. The Dolibarr REST API cannot do it on its own.
+  The same route covers supplier orders, supplier proposals, expense reports,
+  projects and tickets. Without emapiext the AI explains how to get it, or to
+  use the Generate button on the card. Invoice, order, proposal, contract and
+  shipment PDFs are unchanged.
+- Diagnostic tab: an "emapiext module" line (installed with its version, or not
+  installed, optional).
+- Embedded runtime: dolibarr-mcp-server 2.8.2.
+
 ## [1.12.3] - 2026-12-01
 
 ### Fixed

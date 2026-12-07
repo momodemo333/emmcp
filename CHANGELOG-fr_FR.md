@@ -2,6 +2,21 @@
 
 Versions antérieures à 1.11.0 : voir `CHANGELOG.md` (en anglais).
 
+## [1.12.4] - 2026-12-07
+
+### Ajouté
+- **L'IA peut générer le PDF d'une intervention** quand le module gratuit
+  emapiext est installé (https://github.com/momodemo333/emapiext/releases/latest) :
+  valider l'intervention, puis `dolibarr_documents_builddoc` avec
+  `modulepart: "intervention"`. L'API REST de Dolibarr ne sait pas le faire
+  seule. La même voie sert aux commandes et propositions fournisseurs, notes de
+  frais, projets et tickets. Sans emapiext, l'IA explique comment l'obtenir, ou
+  d'utiliser le bouton « Générer » de la fiche. Les PDF des factures,
+  commandes, propositions, contrats et expéditions ne changent pas.
+- Onglet Diagnostic : une ligne « Module emapiext » (installé avec sa version,
+  ou absent, facultatif).
+- Moteur embarqué : dolibarr-mcp-server 2.8.2.
+
 ## [1.12.3] - 2026-12-01
 
 ### Corrigé

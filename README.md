@@ -1,6 +1,6 @@
 # emMCP — Serveur MCP distant pour Dolibarr
 
-Version 1.12.3. Expose une instance Dolibarr comme **serveur MCP** (Model
+Version 1.12.4. Expose une instance Dolibarr comme **serveur MCP** (Model
 Context Protocol, transport Streamable HTTP) consommable par claude.ai,
 Claude Desktop, ChatGPT (connecteurs OAuth), Claude Code, l'API Anthropic
 (`mcp_servers`) et tout client MCP compatible HTTP.
