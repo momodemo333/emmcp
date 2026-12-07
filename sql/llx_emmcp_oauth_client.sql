@@ -8,5 +8,6 @@ CREATE TABLE llx_emmcp_oauth_client(
 	token_endpoint_auth_method varchar(32) DEFAULT 'none',
 	entity integer DEFAULT 1 NOT NULL,
 	datec datetime NOT NULL,
+	registration_ip varchar(64) NULL,
 	tms timestamp DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=innodb;

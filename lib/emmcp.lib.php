@@ -316,3 +316,37 @@ function emmcpProbeRestApi($db, $user)
 	return array('status' => emmcpClassifyRestProbe($code, $ms, $error), 'ms' => $ms, 'http_code' => $code, 'detail' => $detail, 'url' => $url);
 }
 
+/**
+ * Refuse an admin action that writes unless it comes as a POST carrying the
+ * session's CSRF token. The core only checks the token on GET for action
+ * names it recognises (add, del, set, update...), not for "revoke", "purge"
+ * or "clearruntime".
+ *
+ * @return void
+ */
+function emmcpRequirePostWithToken()
+{
+	if ($_SERVER['REQUEST_METHOD'] !== 'POST' || GETPOST('token', 'alphanohtml') === '' || GETPOST('token', 'alphanohtml') !== currentToken()) {
+		accessforbidden('This action must be submitted from its form (POST with a valid token).');
+	}
+}
+
+/**
+ * A one-button POST form for an admin action (replaces a GET link).
+ *
+ * @param string               $label  Button label (already translated)
+ * @param array<string, mixed> $fields Hidden fields, "action" included
+ * @return string HTML
+ */
+function emmcpPostButton($label, array $fields)
+{
+	$out = '<form method="POST" action="'.dol_escape_htmltag($_SERVER['PHP_SELF']).'" class="inline-block">';
+	$out .= '<input type="hidden" name="token" value="'.newToken().'">';
+	foreach ($fields as $name => $value) {
+		$out .= '<input type="hidden" name="'.dol_escape_htmltag((string) $name).'" value="'.dol_escape_htmltag((string) $value).'">';
+	}
+	$out .= '<button type="submit" class="button smallpaddingimp">'.dol_escape_htmltag($label).'</button>';
+	$out .= '</form>';
+
+	return $out;
+}

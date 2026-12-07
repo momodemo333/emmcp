@@ -38,7 +38,7 @@ class EmmcpMigrations
 	 * Must be bumped together with $this->version in the module descriptor.
 	 * Forgetting one of the two silently stops migrations from running.
 	 */
-	const MODULE_VERSION = '1.12.4';
+	const MODULE_VERSION = '1.12.5';
 
 	const VERSION_CONSTANT = 'EMMCP_DB_VERSION';
 
@@ -217,13 +217,15 @@ class EmmcpMigrations
 	 */
 	private function registerPermissions()
 	{
-		$sql = "SELECT COUNT(*) as n FROM ".MAIN_DB_PREFIX."rights_def";
-		$sql .= " WHERE module = 'emmcp' AND perms = 'sqlquery'";
+		$sql = "SELECT COUNT(DISTINCT perms) as n, SUM(CASE WHEN perms = 'use' THEN 1 ELSE 0 END) as use_rows FROM ".MAIN_DB_PREFIX."rights_def";
+		$sql .= " WHERE module = 'emmcp' AND perms IN ('sqlquery', 'use')";
 
+		$hadUseRight = false;
 		$resql = $this->db->query($sql);
 		if ($resql) {
 			$obj = $this->db->fetch_object($resql);
-			if ($obj && (int) $obj->n > 0) {
+			$hadUseRight = $obj && (int) $obj->use_rows > 0;
+			if ($obj && (int) $obj->n >= 2) {
 				return true;
 			}
 		}
@@ -248,7 +250,26 @@ class EmmcpMigrations
 			return false;
 		}
 
-		dol_syslog('[EMMCP] Registered missing module rights (sqlquery)', LOG_INFO);
+		dol_syslog('[EMMCP] Registered missing module rights', LOG_INFO);
+
+		// 1.12.5 — the "use" right is new. Grant it once to every active user
+		// so that nobody connected today loses access on upgrade; from then
+		// on it is the administrator's to withdraw, and never re-granted here
+		// (this branch only runs the time the right is created).
+		if (!$hadUseRight) {
+			$sql = "INSERT INTO ".MAIN_DB_PREFIX."user_rights (entity, fk_user, fk_id)";
+			$sql .= " SELECT rd.entity, u.rowid, rd.id FROM ".MAIN_DB_PREFIX."rights_def rd, ".MAIN_DB_PREFIX."user u";
+			$sql .= " WHERE rd.module = 'emmcp' AND rd.perms = 'use' AND u.statut = 1";
+			$sql .= " AND (u.entity = 0 OR u.entity = rd.entity)";
+			$sql .= " AND NOT EXISTS (SELECT 1 FROM ".MAIN_DB_PREFIX."user_rights ur WHERE ur.fk_user = u.rowid AND ur.fk_id = rd.id AND ur.entity = rd.entity)";
+			if (!$this->db->query($sql)) {
+				$this->errors[] = $this->db->lasterror();
+				dol_syslog('[EMMCP] Could not grant the use right to existing users: '.$this->db->lasterror(), LOG_ERR);
+
+				return false;
+			}
+			dol_syslog('[EMMCP] Granted the new use right to every active user (upgrade to 1.12.5)', LOG_INFO);
+		}
 
 		return true;
 	}
@@ -343,6 +364,9 @@ class EmmcpMigrations
 			) ENGINE=innodb",
 			"ALTER TABLE ".$p."emmcp_auth_log ADD INDEX idx_emmcp_auth_log_date (datec)",
 			"ALTER TABLE ".$p."emmcp_auth_log ADD INDEX idx_emmcp_auth_log_entity_date (entity, datec)",
+
+			// 1.12.5 — per-address ceiling on dynamic client registration.
+			"ALTER TABLE ".$p."emmcp_oauth_client ADD COLUMN registration_ip varchar(64) NULL",
 		);
 	}
 

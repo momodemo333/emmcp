@@ -2,6 +2,45 @@
 
 Versions antérieures à 1.11.0 : voir `CHANGELOG.md` (en anglais).
 
+## [1.12.5] - 2026-12-07
+
+### Sécurité
+- Moteur embarqué dolibarr-mcp-server **2.9.0** : les outils ne peuvent plus
+  écrire de fichier sur le serveur (l'enregistrement local de l'outil de
+  téléchargement est coupé dans Dolibarr), les appels REST ne partent que vers
+  cette instance Dolibarr (URL absolues et redirections vers un autre hôte
+  refusées), et l'outil SQL refuse les formes MySQL 8 `TABLE` / `VALUES`. Plus
+  de tables et de colonnes sont tenues hors de l'outil SQL (journaux MCP et de
+  connexion, liens de partage publics, identifiants de suivi des tickets,
+  colonnes ressemblant à des secrets).
+- **L'écran de consentement indique où part l'autorisation** (l'hôte qui
+  reçoit le code), avertit quand ce n'est pas un assistant IA connu, et signale
+  une application inscrite depuis moins d'un jour.
+- **Une nouvelle application IA ne peut s'inscrire qu'avec l'adresse de retour
+  d'un assistant connu** (claude.ai, claude.com, chatgpt.com, chat.openai.com)
+  ou du poste de l'utilisateur. D'autres hôtes s'ajoutent dans Configuration >
+  Sécurité. Les applications déjà connectées ne sont pas touchées.
+- **Nouveau droit « Utiliser emMCP »**, vérifié par le point d'accès MCP et au
+  consentement. La mise à jour l'accorde une fois à tous les utilisateurs
+  actifs, personne ne perd donc son accès ; l'administrateur peut ensuite le
+  retirer utilisateur par utilisateur.
+- **Le consentement ne crée une clé API REST** que pour les administrateurs et
+  les utilisateurs autorisés à gérer leur clé API ou leur mot de passe, comme
+  sur la fiche utilisateur (option dans Configuration > Sécurité pour
+  l'autoriser à tous).
+- L'inscription de nouvelles applications IA est limitée par adresse en plus
+  de la limite globale (dolibarr-mcp-oauth 1.3.0, nouvelle colonne
+  `registration_ip`).
+- Les mots de passe, clés et jetons dans les arguments des appels MCP journalisés
+  sont masqués ; les contenus de fichiers ne gardent que leur taille
+  (dolibarr-mcp-audit 1.1.1).
+- Révoquer un accès, purger le journal d'activité et effacer la dernière erreur
+  du moteur passent désormais par un formulaire avec jeton de sécurité.
+- `vendor/` n'est plus accessible par le web (Apache).
+- dolibarr-mcp-sql 1.1.2 : même refus de `TABLE` / `VALUES` dans la passerelle
+  SQL ; compte de base de données en lecture seule facultatif
+  (`$dolibarr_mcp_sql_user`, `$dolibarr_mcp_sql_pass` dans conf.php).
+
 ## [1.12.4] - 2026-12-07
 
 ### Ajouté

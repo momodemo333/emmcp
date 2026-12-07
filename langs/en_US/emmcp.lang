@@ -281,3 +281,16 @@ EmmcpDiagRestProbe_timeout="%s" in entity %s: NO answer within %s s. The AI tool
 EmmcpDiagRestProbe_error="%s" in entity %s: refused or failed after %s s.
 EmmcpDiagRestProbeNoKey=The account "%s" has no REST API key: the test could not run. Connect an AI client once with this account (OAuth creates the key), or create a key on its user card.
 EmmcpDiagRestProbeSlowHelp=The AI waits for Dolibarr's own REST API here: emMCP adds nothing to it. An API request that is too slow keeps running on the server after the AI gave up and holds a PHP process; a few in a row can saturate PHP-FPM and make every request wait. Compare with another user, or another entity, and check the PHP-FPM log ("max_children reached", slow log).
+
+# 1.12.5 — security
+EmmcpRightUse=Use emMCP (connect an AI assistant to Dolibarr)
+EmmcpOAuthNoUseRight=The user <b>%s</b> does not have the right to use emMCP. Ask an administrator (Users > Permissions > emMCP).
+EmmcpOAuthApiKeyNotAllowed=The user <b>%s</b> has no REST API key and is not allowed to create one (right "Generate/modify users API key" or "Change own password" needed). Ask an administrator.
+EmmcpOAuthConsentRedirect=The authorization will be sent to: %s
+EmmcpOAuthConsentUnknownHost=<b>Warning: this address is not a known AI assistant (Claude, ChatGPT).</b> Only accept if you started this connection yourself and recognise this address.
+EmmcpOAuthConsentRegisteredRecently=This application registered itself %s minute(s) ago.
+EmmcpSecuritySettings=Security
+EmmcpRedirectHosts=Additional allowed redirect hosts
+EmmcpRedirectHostsHelp=New AI applications may only register if they receive the authorization on claude.ai, claude.com, chatgpt.com, chat.openai.com or on the user's own computer. Add other hosts here, comma-separated (*.example.com for subdomains, * for any https host: not recommended). Applications already connected are not affected.
+EmmcpCreateApiKeyForAll=Create a REST API key for any user at consent
+EmmcpCreateApiKeyForAllHelp=Unchecked (recommended): consent only creates the key for administrators and users allowed to manage their own API key or password, as on the user card.

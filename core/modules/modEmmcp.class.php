@@ -52,7 +52,7 @@ class modEmmcp extends DolibarrModules
 		$this->editor_url = 'https://www.e-dem.com';
 		// Keep in sync with EmmcpMigrations::MODULE_VERSION, or migrations
 		// silently stop running on existing installs.
-		$this->version = '1.12.4';
+		$this->version = '1.12.5';
 		// Native Dolibarr "update available" check (compares this URL's answer to $this->version)
 		$this->url_last_version = $this->edemVersionCheckUrl('https://www.e-dem.com/dolibarr/emmcp/last_version.php');
 		$this->const_name = 'MAIN_MODULE_'.strtoupper($this->name);
@@ -104,6 +104,17 @@ class modEmmcp extends DolibarrModules
 		$this->rights[$r][3] = 0; // not granted by default
 		$this->rights[$r][4] = 'sqlquery';
 		$this->rights[$r][5] = 'read';
+		$r++;
+
+		// Connecting an AI through emMCP at all (MCP endpoint and OAuth
+		// consent). Granted by default so new users behave as before; the
+		// upgrade to 1.12.5 grants it once to every active user, then an
+		// administrator can withdraw it per user.
+		$this->rights[$r][0] = $this->numero . sprintf("%02d", $r + 1);
+		$this->rights[$r][1] = 'EmmcpRightUse';
+		$this->rights[$r][3] = 1;
+		$this->rights[$r][4] = 'use';
+		$this->rights[$r][5] = '';
 
 		// Menus: none for the POC
 		$this->menu = array();

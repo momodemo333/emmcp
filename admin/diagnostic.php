@@ -57,6 +57,7 @@ $action = GETPOST('action', 'aZ09');
 EmmcpMigrations::runIfNeeded($db);
 
 if ($action == 'clearruntime') {
+	emmcpRequirePostWithToken();
 	emmcp_runtime_clear_error();
 	header('Location: '.$_SERVER['PHP_SELF']);
 	exit;
@@ -291,7 +292,7 @@ foreach ($checks as $c) {
 		print '<br><span class="opacitymedium small">'.$c['help'].'</span>';
 	}
 	if (!empty($c['clear'])) {
-		print ' &nbsp; <a class="button smallpaddingimp" href="'.$_SERVER['PHP_SELF'].'?action=clearruntime&token='.newToken().'">'.$langs->trans('EmmcpDiagClear').'</a>';
+		print ' &nbsp; '.emmcpPostButton($langs->trans('EmmcpDiagClear'), array('action' => 'clearruntime'));
 	}
 	print '</td></tr>';
 }

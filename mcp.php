@@ -396,6 +396,13 @@ if ($mcpUserId > 0) {
 	}
 }
 
+// The "use emMCP" right: an administrator can keep a user away from AI
+// access without touching anything else on their account.
+if ($mcpUser === null || !$mcpUser->hasRight('emmcp', 'use')) {
+	EmmcpAuthLog::record($db, 'mcp_auth', false, 'User lacks the right "Use emMCP"', null, $mcpUserId > 0 ? $mcpUserId : null);
+	emmcp_error(403, -32001, 'Access refused: this Dolibarr user does not have the right to use emMCP. Ask an administrator.');
+}
+
 // Tools other modules add through the "emmcpRegisterTools" hook. They run in
 // this process as the session's user, so they get the user with rights loaded.
 $extensions = emmcp_mcp_extensions($db, $mcpUser, $apiKey, $mcpEntity);

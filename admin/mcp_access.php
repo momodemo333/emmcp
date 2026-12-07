@@ -55,6 +55,7 @@ if (emmcp_mcp_oauth_autoload() !== null) {
 
 // --- Revoke -----------------------------------------------------------------
 if ($action == 'revoke' && $oauthServer !== null) {
+	emmcpRequirePostWithToken();
 	$clientRowid = GETPOSTINT('client');
 	$userId = GETPOSTINT('userid');
 	// Only an access listed here, i.e. granted in the current entity
@@ -123,7 +124,7 @@ foreach ($grants as $g) {
 	print '<td class="center">'.dol_print_date($db->jdate($g->last_used), 'dayhour').'</td>';
 	print '<td class="center">'.dol_print_date($db->jdate($g->expires), 'dayhour').'</td>';
 	print '<td class="right">';
-	print '<a class="button smallpaddingimp" href="'.$_SERVER['PHP_SELF'].'?action=revoke&client='.((int) $g->fk_client).'&userid='.((int) $g->fk_user).'&token='.newToken().'">'.$langs->trans('EmmcpAccessRevoke').'</a>';
+	print emmcpPostButton($langs->trans('EmmcpAccessRevoke'), array('action' => 'revoke', 'client' => (int) $g->fk_client, 'userid' => (int) $g->fk_user));
 	print '</td>';
 	print '</tr>';
 }

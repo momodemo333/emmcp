@@ -285,11 +285,29 @@ switch ($emmcp_route) {
 		$codeChallenge = $decision->codeChallenge;
 
 		$action = GETPOST('action', 'aZ09');
+		$langs->load('emmcp@emmcp');
+
+		// Rights checked before anything is shown or granted: the right to use
+		// emMCP at all, and, when the user has no REST API key yet, the right
+		// to have one created (consent creates the key the tools act through).
+		$consentRefusal = '';
+		if (!$user->hasRight('emmcp', 'use')) {
+			$consentRefusal = $langs->transnoentities('EmmcpOAuthNoUseRight', dol_escape_htmltag($user->login));
+			EmmcpAuthLog::record($db, 'consent', false, 'User lacks the right "Use emMCP"', $client->client_id, (int) $user->id);
+		} elseif (empty($user->api_key) && !$oauthServer->mayCreateApiKey((int) $user->id)) {
+			$consentRefusal = $langs->transnoentities('EmmcpOAuthApiKeyNotAllowed', dol_escape_htmltag($user->login));
+			EmmcpAuthLog::record($db, 'consent', false, 'apikey_not_allowed: no REST API key and no right to create one', $client->client_id, (int) $user->id);
+		}
+		if ($consentRefusal !== '') {
+			llxHeader('', $langs->trans('EmmcpOAuthConsentTitle'));
+			print '<div class="error" style="max-width: 640px; margin: 60px auto;">'.$consentRefusal.'</div>';
+			llxFooter();
+			exit;
+		}
 
 		// Multicompany: the entities this user may connect (access to the
 		// entity + emMCP enabled there). A connector URL of one entity
 		// (mcp.php?entity=N, passed back as "resource") fixes the choice.
-		$langs->load('emmcp@emmcp');
 		$consentEntities = array();
 		$lockedEntity = 0;
 		$defaultEntity = 0;
@@ -376,6 +394,7 @@ switch ($emmcp_route) {
 .emmcp-consent h1:focus { outline: none; }
 .emmcp-consent h1 .fa-lock { color: #2b7ab5 !important; margin-right: 9px; }
 .emmcp-consent .emmcp-intro { margin: 0 0 6px; line-height: 1.55; }
+.emmcp-consent .emmcp-redirect { margin: 12px 0 0; line-height: 1.5; }
 .emmcp-consent ul { margin: 18px 0 26px; padding-left: 22px; line-height: 1.6; }
 .emmcp-consent .emmcp-entity { margin: 0 0 22px; padding: 12px 14px; background: #f6f9fc; border: 1px solid #dbe6f0; border-radius: 6px; }
 .emmcp-consent .emmcp-entity select { margin: 6px 0 4px; }
@@ -393,6 +412,18 @@ switch ($emmcp_route) {
 		print '<h1>'.img_picto('', 'lock', 'class="pictofixedwidth"').dol_escape_htmltag($langs->trans('EmmcpOAuthConsentTitle')).'</h1>';
 		print '<div class="info emmcp-intro">';
 		print $langs->trans('EmmcpOAuthConsentIntro', '<strong>'.dol_escape_htmltag($clientLabel).'</strong>', '<strong>'.dol_escape_htmltag($user->login).'</strong>');
+		print '</div>';
+		// Where the authorization code will go. The client name is chosen by
+		// whoever registered the client; the host is not.
+		$redirectInfo = $oauthServer->describeRedirect($client, $redirectUri);
+		print '<div class="'.($redirectInfo['known'] ? 'opacitymedium' : 'warning').' emmcp-redirect">';
+		print $langs->trans('EmmcpOAuthConsentRedirect', '<strong>'.dol_escape_htmltag($redirectInfo['host']).'</strong>');
+		if (!$redirectInfo['known']) {
+			print '<br>'.$langs->trans('EmmcpOAuthConsentUnknownHost');
+		}
+		if ($redirectInfo['registered_ago'] >= 0 && $redirectInfo['registered_ago'] < 86400) {
+			print '<br>'.$langs->trans('EmmcpOAuthConsentRegisteredRecently', max(1, (int) round($redirectInfo['registered_ago'] / 60)));
+		}
 		print '</div>';
 		print '<ul>';
 		print '<li>'.$langs->trans('EmmcpOAuthConsentScope1').'</li>';

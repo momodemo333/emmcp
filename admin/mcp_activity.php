@@ -86,6 +86,7 @@ if ($action == 'update' && $user->admin) {
 }
 
 if ($action == 'purge' && $user->admin && $libLoaded) {
+	emmcpRequirePostWithToken();
 	$removed = (new \DolibarrMcpAudit\McpAudit($db, $config))->purge();
 	if ($removed >= 0) {
 		setEventMessages($langs->trans('EmmcpMcpPurged', $removed), null, 'mesgs');

@@ -41,6 +41,23 @@ if (!$user->admin) {
 	accessforbidden();
 }
 
+// Security settings (1.12.5): POST only, CSRF token checked here as well as
+// by the core.
+if (GETPOST('action', 'aZ09') === 'setsecurity' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+	if (GETPOST('token', 'alphanohtml') !== currentToken()) {
+		accessforbidden('Bad CSRF token');
+	}
+	$hosts = strtolower(trim((string) GETPOST('EMMCP_OAUTH_REDIRECT_HOSTS', 'alphanohtml')));
+	$hosts = implode(', ', array_filter(preg_split('/[\s,;]+/', $hosts), function ($h) {
+		return $h === '*' || preg_match('/^(\*\.)?[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/', $h);
+	}));
+	dolibarr_set_const($db, 'EMMCP_OAUTH_REDIRECT_HOSTS', $hosts, 'chaine', 0, '', $conf->entity);
+	dolibarr_set_const($db, 'EMMCP_OAUTH_CREATE_APIKEY_FOR_ALL', GETPOST('EMMCP_OAUTH_CREATE_APIKEY_FOR_ALL', 'int') ? '1' : '0', 'chaine', 0, '', $conf->entity);
+	setEventMessages($langs->trans('SetupSaved'), null, 'mesgs');
+	header('Location: '.$_SERVER['PHP_SELF']);
+	exit;
+}
+
 $mcpEndpoint = emmcpPublicUrl('/emmcp/mcp.php'); // full URL (https)
 $oauthMetadata = emmcpPublicUrl('/emmcp/oauth.php').'/.well-known/oauth-authorization-server';
 $autoload = emmcpFindMcpAutoloader();
@@ -100,6 +117,25 @@ print '<td>'.($apiEnabled ? img_picto('', 'tick').' '.$langs->trans('Enabled') :
 
 print '</table>';
 print '</div>';
+
+print '<br>';
+
+// Security settings
+print load_fiche_titre($langs->trans('EmmcpSecuritySettings'), '', '');
+print '<form method="POST" action="'.dol_escape_htmltag($_SERVER['PHP_SELF']).'">';
+print '<input type="hidden" name="token" value="'.newToken().'">';
+print '<input type="hidden" name="action" value="setsecurity">';
+print '<div class="div-table-responsive-no-min"><table class="noborder centpercent">';
+print '<tr class="liste_titre"><td>'.$langs->trans('Parameter').'</td><td>'.$langs->trans('Value').'</td></tr>';
+print '<tr class="oddeven"><td class="titlefield">'.$langs->trans('EmmcpRedirectHosts').'</td><td>';
+print '<input type="text" class="minwidth400" name="EMMCP_OAUTH_REDIRECT_HOSTS" value="'.dol_escape_htmltag(getDolGlobalString('EMMCP_OAUTH_REDIRECT_HOSTS')).'">';
+print '<br><span class="opacitymedium small">'.$langs->trans('EmmcpRedirectHostsHelp').'</span></td></tr>';
+print '<tr class="oddeven"><td>'.$langs->trans('EmmcpCreateApiKeyForAll').'</td><td>';
+print '<input type="checkbox" name="EMMCP_OAUTH_CREATE_APIKEY_FOR_ALL" value="1"'.(getDolGlobalString('EMMCP_OAUTH_CREATE_APIKEY_FOR_ALL') === '1' ? ' checked' : '').'>';
+print '<br><span class="opacitymedium small">'.$langs->trans('EmmcpCreateApiKeyForAllHelp').'</span></td></tr>';
+print '</table></div>';
+print '<div class="center"><input type="submit" class="button" value="'.dol_escape_htmltag($langs->trans('Save')).'"></div>';
+print '</form>';
 
 print '<br>';
 

@@ -1,5 +1,38 @@
 # Changelog
 
+## [1.12.5] - 2026-12-07
+
+### Security
+- Embedded runtime dolibarr-mcp-server **2.9.0**: tools can no longer write
+  files on the server (the download tool's local save is off inside Dolibarr),
+  REST calls only go to this Dolibarr instance (absolute URLs and cross-host
+  redirects refused), and the SQL tool refuses the MySQL 8 `TABLE` / `VALUES`
+  forms. More tables and columns are kept out of the SQL tool (MCP and sign-in
+  logs, public share links, ticket tracking ids, secret-like columns).
+- **Consent screen shows where the authorization goes** (the host receiving
+  the code), warns when it is not a known AI assistant, and says when the
+  application registered itself less than a day ago.
+- **New AI applications may only register with redirect hosts of known AI
+  assistants** (claude.ai, claude.com, chatgpt.com, chat.openai.com) or the
+  user's own computer. Other hosts can be added in Setup > Security.
+  Applications already connected are not affected.
+- **New right "Use emMCP"**, checked by the MCP endpoint and at consent. The
+  upgrade grants it once to every active user, so nobody loses access; an
+  administrator can then withdraw it per user.
+- **Consent only creates a REST API key** for administrators and users allowed
+  to manage their own API key or password, as on the user card (option in
+  Setup > Security to allow it for everyone).
+- Registration of new AI applications is limited per address as well as
+  globally (dolibarr-mcp-oauth 1.3.0, new column `registration_ip`).
+- Passwords, keys and tokens in the arguments of logged MCP calls are masked,
+  and file contents keep only their size (dolibarr-mcp-audit 1.1.1).
+- Revoking an access, purging the activity log and clearing the last runtime
+  error now require a form submission with a security token.
+- `vendor/` is no longer reachable from the web (Apache).
+- dolibarr-mcp-sql 1.1.2: same `TABLE` / `VALUES` refusal in the SQL gateway;
+  optional dedicated read-only database account (`$dolibarr_mcp_sql_user`,
+  `$dolibarr_mcp_sql_pass` in conf.php).
+
 ## [1.12.4] - 2026-12-07
 
 ### Added

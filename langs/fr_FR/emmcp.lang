@@ -281,3 +281,16 @@ EmmcpDiagRestProbe_timeout=« %s » dans l'entité %s : AUCUNE réponse en %s s.
 EmmcpDiagRestProbe_error=« %s » dans l'entité %s : refus ou erreur après %s s.
 EmmcpDiagRestProbeNoKey=Le compte « %s » n'a pas de clé API REST : le test n'a pas pu être fait. Connectez une fois un client IA avec ce compte (OAuth crée la clé), ou créez-lui une clé dans sa fiche utilisateur.
 EmmcpDiagRestProbeSlowHelp=L'IA attend la réponse de l'API REST de Dolibarr elle-même : emMCP n'y ajoute rien. Une requête API trop lente continue de tourner sur le serveur après que l'IA a abandonné et occupe un processus PHP ; plusieurs à la suite peuvent saturer PHP-FPM et faire attendre toutes les requêtes. Comparez avec un autre utilisateur, ou dans une autre entité, et regardez le journal PHP-FPM (« max_children reached », slow log).
+
+# 1.12.5 — security
+EmmcpRightUse=Utiliser emMCP (connecter un assistant IA à Dolibarr)
+EmmcpOAuthNoUseRight=L'utilisateur <b>%s</b> n'a pas le droit d'utiliser emMCP. Demandez-le à un administrateur (Utilisateurs > Permissions > emMCP).
+EmmcpOAuthApiKeyNotAllowed=L'utilisateur <b>%s</b> n'a pas de clé API REST et n'a pas le droit d'en créer une (droit « Générer/modifier la clé API des utilisateurs » ou « Modifier son propre mot de passe »). Demandez-le à un administrateur.
+EmmcpOAuthConsentRedirect=L'autorisation sera envoyée à : %s
+EmmcpOAuthConsentUnknownHost=<b>Attention : cette adresse n'est pas celle d'un assistant IA connu (Claude, ChatGPT).</b> N'acceptez que si vous avez lancé cette connexion vous-même et reconnaissez cette adresse.
+EmmcpOAuthConsentRegisteredRecently=Cette application s'est inscrite il y a %s minute(s).
+EmmcpSecuritySettings=Sécurité
+EmmcpRedirectHosts=Hôtes de redirection autorisés en plus
+EmmcpRedirectHostsHelp=Une nouvelle application IA ne peut s'inscrire que si elle reçoit l'autorisation sur claude.ai, claude.com, chatgpt.com, chat.openai.com ou sur le poste de l'utilisateur. Ajoutez ici d'autres hôtes, séparés par des virgules (*.exemple.com pour les sous-domaines, * pour tout hôte https : déconseillé). Les applications déjà connectées ne sont pas touchées.
+EmmcpCreateApiKeyForAll=Créer une clé API REST pour tout utilisateur au consentement
+EmmcpCreateApiKeyForAllHelp=Décoché (recommandé) : le consentement ne crée la clé que pour les administrateurs et les utilisateurs autorisés à gérer leur propre clé API ou leur mot de passe, comme sur la fiche utilisateur.

@@ -32,7 +32,7 @@ VERSION := $(shell grep -oP "\\\$$this->version\s*=\s*'\K[^']+" $(MODULE_FILE))
 RELEASE_FILENAME := module_$(MODULE_NAME)-$(VERSION).zip
 
 # Entrypoints that MUST be present in the built package (sanity check)
-CRITICAL_FILES := mcp.php oauth.php .htaccess \
+CRITICAL_FILES := mcp.php oauth.php .htaccess vendor/.htaccess \
 	core/modules/modEmmcp.class.php \
 	admin/setup.php admin/sql_access.php lib/emmcp.lib.php \
 	sql/llx_emmcp_oauth_token.sql \
@@ -104,7 +104,7 @@ lint:
 # bundle. The build refuses to package anything else: the package is a separate
 # repository, so without this the ZIP silently carries whatever happens to be
 # checked out — a work-in-progress branch, or a stale tree.
-EXPECTED_RUNTIME_VERSION ?= 2.8.2
+EXPECTED_RUNTIME_VERSION ?= 2.9.0
 
 # Same for the shared OAuth library: it is a third separate repository, and the
 # build would otherwise bundle whatever is checked out beside it.
@@ -114,7 +114,7 @@ EXPECTED_RUNTIME_VERSION ?= 2.8.2
 # still accept an arbitrary commit that merely happens to be clean. HEAD must
 # be the tag itself. Set EXPECTED_OAUTH_COMMIT to accept a specific untagged
 # commit instead — explicitly, never by default.
-EXPECTED_OAUTH_VERSION ?= 1.2.0
+EXPECTED_OAUTH_VERSION ?= 1.3.0
 EXPECTED_OAUTH_COMMIT ?=
 
 # The SQL and audit libraries are two more separate repositories bundled into
@@ -122,8 +122,8 @@ EXPECTED_OAUTH_COMMIT ?=
 # 1.5.0 package carried a failureReason() that existed only in an uncommitted
 # working tree, so the released code was in no commit and a build from clean
 # checkouts would have fatal'd on a missing method. Same rule as oauth now.
-EXPECTED_SQL_VERSION ?= 1.1.1
-EXPECTED_AUDIT_VERSION ?= 1.1.0
+EXPECTED_SQL_VERSION ?= 1.1.2
+EXPECTED_AUDIT_VERSION ?= 1.1.1
 
 # php-scoper, which moves every third-party namespace of the embedded runtime
 # under SCOPE_PREFIX\ (see tools/scoper.inc.php for why). Pinned: another
@@ -338,6 +338,8 @@ build-release: check-runtime check-oauth check-sql check-audit check-scoper
 	@find $(BUILD_DIR)/$(MODULE_NAME) -type f \( -name ".gitignore" -o -name ".gitattributes" \) -delete 2>/dev/null || true
 	@find $(BUILD_DIR)/$(MODULE_NAME)/vendor -type d \( -name tests -o -name ".github" -o -name docs -o -name ".phan" -o -name examples -o -name wiki -o -name ".settings" \) -exec rm -rf {} + 2>/dev/null || true
 	@find $(BUILD_DIR)/$(MODULE_NAME)/vendor -type f \( -name "phpunit.xml*" -o -name "phpstan.neon" -o -name ".editorconfig" -o -name "*.dist" \) -delete 2>/dev/null || true
+	@# Nothing under vendor/ is a web page: mcp.php and oauth.php include it from disk.
+	@printf '%s\n' '<IfModule mod_authz_core.c>' '	Require all denied' '</IfModule>' '<IfModule !mod_authz_core.c>' '	Order allow,deny' '	Deny from all' '</IfModule>' > $(BUILD_DIR)/$(MODULE_NAME)/vendor/.htaccess
 
 	@echo "[6/7] Verifying critical files are present..."
 	@for f in $(CRITICAL_FILES); do \
