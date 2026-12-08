@@ -2,6 +2,34 @@
 
 Versions antérieures à 1.11.0 : voir `CHANGELOG.md` (en anglais).
 
+## [1.12.6] - 2026-12-08
+
+### Sécurité
+- **L'écran de consentement nomme l'hôte qui reçoit réellement
+  l'autorisation.** dolibarr-mcp-oauth 1.4.0 lit chaque adresse de retour avec
+  un seul analyseur strict, à l'inscription, à l'autorisation et pour l'hôte
+  affiché. Les adresses que PHP et un navigateur pourraient lire différemment
+  (antislash, utilisateur ou mot de passe, fragment, caractères de contrôle ou
+  non ASCII, hôte encodé, port mal formé, hôte en majuscules) sont refusées, et
+  l'adresse demandée à l'autorisation doit être exactement une adresse
+  inscrite. Une application IA inscrite auparavant avec une telle adresse doit
+  être reconnectée ; les inscriptions de Claude et ChatGPT ne sont pas
+  concernées.
+- **Le nom de l'application ne peut plus injecter de HTML dans l'écran de
+  consentement.** Il est nettoyé à l'inscription (caractères imprimables, 100
+  au plus), de nouveau à l'affichage pour les applications déjà inscrites, et
+  n'est plus transmis à la fonction de traduction, dont les marqueurs
+  pouvaient en transformer une partie en HTML actif. Même traitement pour la
+  page Diagnostic.
+- **La limite d'inscriptions par adresse utilise l'adresse de la connexion**,
+  et non un en-tête `X-Forwarded-For` que n'importe qui peut fixer. Derrière
+  un proxy inverse, indiquer les adresses du proxy dans la constante
+  `EMMCP_OAUTH_TRUSTED_PROXIES` (Configuration > Divers) pour que
+  l'en-tête soit pris en compte. La limite globale (200 par heure) reste le
+  garde-fou de dernier recours.
+- Les fichiers de développement d'une bibliothèque tierce embarquée
+  (`codesniffer`) ne sont plus livrés dans le ZIP.
+
 ## [1.12.5] - 2026-12-07
 
 ### Sécurité

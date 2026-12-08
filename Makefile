@@ -114,7 +114,7 @@ EXPECTED_RUNTIME_VERSION ?= 2.9.0
 # still accept an arbitrary commit that merely happens to be clean. HEAD must
 # be the tag itself. Set EXPECTED_OAUTH_COMMIT to accept a specific untagged
 # commit instead — explicitly, never by default.
-EXPECTED_OAUTH_VERSION ?= 1.3.0
+EXPECTED_OAUTH_VERSION ?= 1.4.0
 EXPECTED_OAUTH_COMMIT ?=
 
 # The SQL and audit libraries are two more separate repositories bundled into
@@ -336,7 +336,7 @@ build-release: check-runtime check-oauth check-sql check-audit check-scoper
 	@echo "[5/7] Pruning dev cruft..."
 	@find $(BUILD_DIR)/$(MODULE_NAME) -name ".git" -type d -exec rm -rf {} + 2>/dev/null || true
 	@find $(BUILD_DIR)/$(MODULE_NAME) -type f \( -name ".gitignore" -o -name ".gitattributes" \) -delete 2>/dev/null || true
-	@find $(BUILD_DIR)/$(MODULE_NAME)/vendor -type d \( -name tests -o -name ".github" -o -name docs -o -name ".phan" -o -name examples -o -name wiki -o -name ".settings" \) -exec rm -rf {} + 2>/dev/null || true
+	@find $(BUILD_DIR)/$(MODULE_NAME)/vendor -type d \( -name tests -o -name ".github" -o -name docs -o -name ".phan" -o -name examples -o -name wiki -o -name ".settings" -o -name codesniffer \) -exec rm -rf {} + 2>/dev/null || true
 	@find $(BUILD_DIR)/$(MODULE_NAME)/vendor -type f \( -name "phpunit.xml*" -o -name "phpstan.neon" -o -name ".editorconfig" -o -name "*.dist" \) -delete 2>/dev/null || true
 	@# Nothing under vendor/ is a web page: mcp.php and oauth.php include it from disk.
 	@printf '%s\n' '<IfModule mod_authz_core.c>' '	Require all denied' '</IfModule>' '<IfModule !mod_authz_core.c>' '	Order allow,deny' '	Deny from all' '</IfModule>' > $(BUILD_DIR)/$(MODULE_NAME)/vendor/.htaccess

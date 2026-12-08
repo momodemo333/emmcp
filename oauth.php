@@ -374,7 +374,13 @@ switch ($emmcp_route) {
 		// Consent screen
 		llxHeader('', $langs->trans('EmmcpOAuthConsentTitle'));
 
-		$clientLabel = !empty($client->client_name) ? $client->client_name : $client->client_id;
+		// The name is chosen by whoever registered the client: cleaned again here
+		// (clients registered before the rules), escaped, and never handed to
+		// trans() as a parameter (its tag markers would survive the escaping).
+		$clientLabel = \DolibarrMcpOAuth\OAuthServer::sanitizeClientName((string) $client->client_name);
+		if ($clientLabel === '') {
+			$clientLabel = (string) $client->client_id;
+		}
 
 		// This page runs with NOREQUIREMENU, and without a menu Dolibarr still
 		// lays the content out in a table: #id-right stays a table-cell that
@@ -411,13 +417,13 @@ switch ($emmcp_route) {
 		print '<div class="emmcp-consent">';
 		print '<h1>'.img_picto('', 'lock', 'class="pictofixedwidth"').dol_escape_htmltag($langs->trans('EmmcpOAuthConsentTitle')).'</h1>';
 		print '<div class="info emmcp-intro">';
-		print $langs->trans('EmmcpOAuthConsentIntro', '<strong>'.dol_escape_htmltag($clientLabel).'</strong>', '<strong>'.dol_escape_htmltag($user->login).'</strong>');
+		print \DolibarrMcpOAuth\Support\ConsentText::trans($langs, 'EmmcpOAuthConsentIntro', array('<strong>'.dol_escape_htmltag($clientLabel).'</strong>', '<strong>'.dol_escape_htmltag($user->login).'</strong>'));
 		print '</div>';
 		// Where the authorization code will go. The client name is chosen by
 		// whoever registered the client; the host is not.
 		$redirectInfo = $oauthServer->describeRedirect($client, $redirectUri);
 		print '<div class="'.($redirectInfo['known'] ? 'opacitymedium' : 'warning').' emmcp-redirect">';
-		print $langs->trans('EmmcpOAuthConsentRedirect', '<strong>'.dol_escape_htmltag($redirectInfo['host']).'</strong>');
+		print \DolibarrMcpOAuth\Support\ConsentText::trans($langs, 'EmmcpOAuthConsentRedirect', array('<strong>'.dol_escape_htmltag($redirectInfo['host']).'</strong>'));
 		if (!$redirectInfo['known']) {
 			print '<br>'.$langs->trans('EmmcpOAuthConsentUnknownHost');
 		}

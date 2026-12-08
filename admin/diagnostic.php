@@ -196,7 +196,7 @@ if (emmcp_mcp_oauth_autoload() !== null) {
 	$nbGrants = count($grants);
 	foreach ($grants as $g) {
 		if ($oauthServer->getUserApiKey((int) $g->fk_user) === null) {
-			$grantProblems[] = $langs->trans('EmmcpDiagGrantNoKey', dol_escape_htmltag((string) $g->login), dol_escape_htmltag((string) ($g->client_name ?: $g->client_id)));
+			$grantProblems[] = \DolibarrMcpOAuth\Support\ConsentText::trans($langs, 'EmmcpDiagGrantNoKey', array(dol_escape_htmltag((string) $g->login), dol_escape_htmltag((string) ($g->client_name ?: $g->client_id))));
 		}
 	}
 	$resql = $db->query("SELECT COUNT(*) as nb FROM ".MAIN_DB_PREFIX."emmcp_oauth_client WHERE entity = ".((int) $conf->entity));
